@@ -1,9 +1,8 @@
-// 方格子暗黑模式 v1.27 (2026-12-21)
-// v1.27: 留言傳送鍵其實在方格子，方格子留言傳送鍵補藍底白圖示。
-// v1.26: 補 Studio 網址（判錯平台）。
+// 方格子深色模式 v1.28 (2026-12-21)
+// v1.28: 乾淨版，只在方格子跑，移除誤加的其他網站網址與程式碼。
+// v1.27: 方格子留言傳送鍵補藍底白圖示。
 // v1.25: 底部日期時間被裁。
 // v1.24: 步驟藥丸只認步驟列。
-// v1.23: YouTube 傳送鍵補對比。
 // v1.22: 進階設定步驟誤判修正。
 // v1.21: 藥丸只套最小文字元素。
 // v1.20: 目前步驟藍底白字藥丸（太大）。
@@ -374,25 +373,6 @@ function markCheckedRadios() {
   }
 }
 
-const IS_YOUTUBE = location.hostname.endsWith("youtube.com");
-const YT_CSS = `
-/* 留言傳送鍵：藍底白圖示，跟取消鍵分得出來 */
-ytd-commentbox #submit-button button,
-ytd-comment-simplebox-renderer #submit-button button,
-button[aria-label*="傳送"], button[aria-label*="留言"], button[aria-label*="回覆"],
-button[aria-label*="Send"], button[aria-label*="Comment"], button[aria-label*="Reply"] {
-  background-color: #2b4c7e !important;
-  color: #ffffff !important;
-  border: 1px solid #8ab4f8 !important;
-  border-radius: 8px !important;
-  opacity: 1 !important;
-}
-ytd-commentbox #submit-button svg, ytd-commentbox #submit-button svg *,
-button[aria-label*="傳送"] svg, button[aria-label*="傳送"] svg * {
-  fill: #ffffff !important; stroke: #ffffff !important; color: #ffffff !important; opacity: 1 !important;
-}
-`;
-
 // 底部日期時間大字被裁：行高與容器高度放寬
 const DATE_CSS = `
 [class*="date" i], [class*="time" i], [class*="clock" i] {
@@ -417,7 +397,7 @@ function apply(on) {
   if (on && !styleEl) {
     styleEl = document.createElement("style");
     styleEl.id = "vocus-dark-mode-style";
-    styleEl.textContent = IS_YOUTUBE ? YT_CSS : CSS + DATE_CSS;
+    styleEl.textContent = CSS + DATE_CSS;
     (document.head || document.documentElement).appendChild(styleEl);
   } else if (!on && styleEl) {
     styleEl.remove();
@@ -433,7 +413,6 @@ apply(on);
 // document_start 時 head 可能還沒好，補一次確保樣式在
 document.addEventListener("DOMContentLoaded", () => {
   apply(on);
-  if (IS_YOUTUBE) return;
   dimBackgroundImages();
   markCheckedRadios();
   document.addEventListener("change", () => setTimeout(markCheckedRadios, 50));
