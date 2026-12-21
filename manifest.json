@@ -1,0 +1,1 @@
+{"content_scripts": [{"js": ["content.js"], "matches": ["https://vocus.cc/*", "https://*.vocus.cc/*", "https://www.youtube.com/*", "https://youtube.com/*", "https://studio.youtube.com/*"], "run_at": "document_start"}], "description": "把方格子 vocus.cc 網頁版改成深色、YouTube 留言傳送鍵補對比，保護眼睛。Alt+D 可開關。", "manifest_version": 3, "name": "方格子暗黑模式", "version": "1.27.0"}
