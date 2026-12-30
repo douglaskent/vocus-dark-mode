@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "方格子深色模式",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "description": "把方格子 vocus.cc 網頁版換成深色主題，保護眼睛。只在方格子跑，Alt+D 可開關。",
   "content_scripts": [
     {

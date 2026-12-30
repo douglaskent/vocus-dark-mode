@@ -1,6 +1,9 @@
-// 方格子深色模式 v1.28 (2026-12-21)
+// 方格子深色模式 v1.29 (2026-12-21)
+// v1.29: 留言傳送鍵真修。實查方格子留言區：傳送鍵沒有 aria-label，
+//        內容只有一個圖示字元 U+E922，v1.27 猜 aria-label 所以沒套上。
+//        改用圖示字元認人，再加留言編輯器最右邊圖示鍵當備援。
 // v1.28: 乾淨版，只在方格子跑，移除誤加的其他網站網址與程式碼。
-// v1.27: 方格子留言傳送鍵補藍底白圖示。
+// v1.27: 方格子留言傳送鍵補藍底白圖示（未中，見 v1.29）。
 // v1.25: 底部日期時間被裁。
 // v1.24: 步驟藥丸只認步驟列。
 // v1.22: 進階設定步驟誤判修正。
@@ -373,6 +376,58 @@ function markCheckedRadios() {
   }
 }
 
+
+// 留言傳送鍵：實查（2026-12-21 未登入開留言區）傳送鍵無 aria-label、無 title，
+// 內容只有圖示字元 U+E922 且預設 disabled。認法：
+// 1) 按鈕文字正好是 U+E922；2) 備援：留言編輯器容器內最右邊的單圖示按鈕。
+function markSendButtons() {
+  if (!styleEl || !document.body) return;
+  const paint = (btn) => {
+    btn.dataset.vocusSend = "1";
+    btn.style.setProperty("background-color", "#2b4c7e", "important");
+    btn.style.setProperty("color", "#ffffff", "important");
+    btn.style.setProperty("border", "1px solid #8ab4f8", "important");
+    btn.style.setProperty("border-radius", "8px", "important");
+    btn.style.setProperty("opacity", "1", "important");
+    for (const part of btn.querySelectorAll("*")) {
+      part.style.setProperty("color", "#ffffff", "important");
+      part.style.setProperty("fill", "#ffffff", "important");
+      part.style.setProperty("stroke", "#ffffff", "important");
+      part.style.setProperty("opacity", "1", "important");
+    }
+  };
+  const isIconOnly = (btn) => {
+    const t = (btn.textContent || "").trim();
+    return t.length === 1 && t.charCodeAt(0) >= 0xe000 && t.charCodeAt(0) <= 0xf8ff;
+  };
+  for (const btn of document.body.querySelectorAll('button, [role="button"]')) {
+    if ((btn.textContent || "").trim() === "\ue922") paint(btn);
+  }
+  // 備援：找留言／討論輸入框，往上找容器，取容器內最右邊的單圖示按鈕
+  const editors = document.body.querySelectorAll(
+    'textarea, [contenteditable="true"], [role="textbox"]');
+  for (const ed of editors) {
+    const hint = (ed.getAttribute("placeholder") || "") + " " +
+      (ed.getAttribute("aria-label") || "");
+    let node = ed;
+    for (let i = 0; i < 6 && node && node !== document.body; i++) {
+      node = node.parentElement;
+      if (!node) break;
+      const nearText = hint + " " + (node.textContent || "").slice(0, 200);
+      if (!/留言|討論|回覆/.test(nearText)) continue;
+      const cands = [...node.querySelectorAll('button, [role="button"]')]
+        .filter(isIconOnly)
+        .filter((b) => { const r = b.getBoundingClientRect();
+          return r.width > 0 && r.width <= 64 && r.height <= 64; });
+      if (!cands.length) continue;
+      cands.sort((a, b) =>
+        b.getBoundingClientRect().right - a.getBoundingClientRect().right);
+      paint(cands[0]);
+      break;
+    }
+  }
+}
+
 // 底部日期時間大字被裁：行高與容器高度放寬
 const DATE_CSS = `
 [class*="date" i], [class*="time" i], [class*="clock" i] {
@@ -380,7 +435,7 @@ const DATE_CSS = `
 }
 /* 留言傳送鍵：藍底白圖示 */
 button[aria-label*="傳送"], button[aria-label*="送出"], button[aria-label*="留言"], button[aria-label*="回覆"],
-button[type="submit"] {
+button[type="submit"], [data-vocus-send="1"] {
   background-color: #2b4c7e !important; color: #ffffff !important;
   border: 1px solid #8ab4f8 !important; border-radius: 8px !important; opacity: 1 !important;
 }
@@ -415,12 +470,13 @@ document.addEventListener("DOMContentLoaded", () => {
   apply(on);
   dimBackgroundImages();
   markCheckedRadios();
+  markSendButtons();
   document.addEventListener("change", () => setTimeout(markCheckedRadios, 50));
   // 方格子是單頁應用，換頁不重載；內容變動時補掃背景圖（節流 800ms）
   let timer = null;
   const obs = new MutationObserver(() => {
     if (timer) return;
-    timer = setTimeout(() => { timer = null; dimBackgroundImages(); markCheckedRadios(); }, 800);
+    timer = setTimeout(() => { timer = null; dimBackgroundImages(); markCheckedRadios(); markSendButtons(); }, 800);
   });
   obs.observe(document.body, { childList: true, subtree: true });
 });
